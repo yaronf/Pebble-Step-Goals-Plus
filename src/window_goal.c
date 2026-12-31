@@ -25,8 +25,8 @@ static GFont streak_font_for(int streak) {
 
 static void badge_update_proc(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
-  graphics_context_set_fill_color(ctx, GColorPastYellow);
-  graphics_fill_rounded_rect(ctx, bounds, 4, GCornersAll);
+  graphics_context_set_fill_color(ctx, GColorPastelYellow);
+  graphics_fill_rect(ctx, bounds, 4, GCornersAll);
 
   int streak = get_streak_count();
   GFont num_font = streak_font_for(streak);
