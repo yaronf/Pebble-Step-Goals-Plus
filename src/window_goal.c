@@ -22,7 +22,7 @@ static GFont streak_num_font(int streak) {
 
 static void badge_update_proc(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
-  graphics_context_set_fill_color(ctx, GColorWhite);
+  graphics_context_set_fill_color(ctx, GColorPastelYellow);
   graphics_fill_rect(ctx, bounds, 4, GCornersAll);
 
   int streak = get_streak_count();
@@ -40,23 +40,24 @@ static void badge_update_proc(Layer *layer, GContext *ctx) {
     s_streak_unit, unit_font, inner,
     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
 
-  const int gap = 3;
-  int total_w = num_size.w + gap + unit_size.w;
+  // Bitham advance under-reports ink width; pad so "days" does not collide
+  const int gap = 8;
+  const int num_advance = num_size.w + 5;
+  int total_w = num_advance + gap + unit_size.w;
   int start_x = inner.origin.x + (inner.size.w - total_w) / 2;
   if (start_x < inner.origin.x) {
     start_x = inner.origin.x;
   }
 
-  // Optical vertical center: Bitham metrics run tall above the baseline
-  int num_y = inner.origin.y + (inner.size.h - num_size.h) / 2 - 1;
+  int num_y = inner.origin.y + (inner.size.h - num_size.h) / 2 - 4;
   int unit_y = inner.origin.y + (inner.size.h - unit_size.h) / 2;
 
   graphics_context_set_text_color(ctx, GColorBlack);
   graphics_draw_text(ctx, s_streak_num, num_font,
-    GRect(start_x, num_y, num_size.w + 2, num_size.h + 2),
+    GRect(start_x, num_y, num_advance + 2, num_size.h + 4),
     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
   graphics_draw_text(ctx, s_streak_unit, unit_font,
-    GRect(start_x + num_size.w + gap, unit_y, unit_size.w + 2, unit_size.h + 2),
+    GRect(start_x + num_advance + gap, unit_y, unit_size.w + 2, unit_size.h + 2),
     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
 }
 
@@ -97,20 +98,21 @@ static void window_load(Window *window) {
   bitmap_layer_set_compositing_mode(s_bitmap_layer, GCompOpSet);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bitmap_layer));
 
-  // Podium is the bottom ~66%–93% of the trophy art — inset badge inside it
-  int base_top = trophy_y + (icon_bounds.size.h * 66) / 100;
-  int base_bottom = trophy_y + (icon_bounds.size.h * 93) / 100;
-  int base_h = base_bottom - base_top;
-  int badge_w = (icon_bounds.size.w * 72) / 100;
-  int badge_h = (base_h * 58) / 100;
-  if (badge_h < 30) {
-    badge_h = 30;
+  // Front face of the podium only (exclude the bright top lid of the base).
+  // Measured ~70%–94% of trophy height on both trophy.png and trophy~emery.png.
+  int front_top = trophy_y + (icon_bounds.size.h * 70) / 100;
+  int front_bottom = trophy_y + (icon_bounds.size.h * 94) / 100;
+  int front_h = front_bottom - front_top;
+  int badge_w = (icon_bounds.size.w * 70) / 100;
+  int badge_h = (front_h * 62) / 100;
+  if (badge_h < 28) {
+    badge_h = 28;
   }
-  if (badge_h > base_h - 4) {
-    badge_h = base_h - 4;
+  if (badge_h > front_h - 6) {
+    badge_h = front_h - 6;
   }
   int badge_x = trophy_x + (icon_bounds.size.w - badge_w) / 2;
-  int badge_y = base_top + (base_h - badge_h) / 2;
+  int badge_y = front_top + (front_h - badge_h) / 2;
 
   s_badge_layer = layer_create(GRect(badge_x, badge_y, badge_w, badge_h));
   layer_set_update_proc(s_badge_layer, badge_update_proc);
