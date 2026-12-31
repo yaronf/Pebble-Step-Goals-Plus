@@ -12,15 +12,15 @@ static AppTimer *s_dismiss_timer;
 static GFont streak_font_for(int streak) {
   // Prefer digit height; only shrink when more digits need the width
   if (streak >= 1000) {
-    return fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+    return fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
   }
   if (streak >= 100) {
-    return fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
+    return fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD);
   }
   if (streak >= 10) {
     return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
   }
-  return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
+  return fonts_get_system_font(FONT_KEY_LECO_36_BOLD_NUMBERS);
 }
 
 static void badge_update_proc(Layer *layer, GContext *ctx) {
@@ -30,7 +30,7 @@ static void badge_update_proc(Layer *layer, GContext *ctx) {
 
   int streak = get_streak_count();
   GFont num_font = streak_font_for(streak);
-  GFont unit_font = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
+  GFont unit_font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
 
   const int pad = 3;
   GRect inner = grect_inset(bounds, GEdgeInsets(pad));
