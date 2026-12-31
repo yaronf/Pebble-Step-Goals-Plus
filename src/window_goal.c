@@ -20,7 +20,7 @@ static GFont streak_font_for(int streak) {
   if (streak >= 10) {
     return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
   }
-  return fonts_get_system_font(FONT_KEY_LECO_36_BOLD_NUMBERS);
+  return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
 }
 
 static void badge_update_proc(Layer *layer, GContext *ctx) {
@@ -32,24 +32,28 @@ static void badge_update_proc(Layer *layer, GContext *ctx) {
   GFont num_font = streak_font_for(streak);
   GFont unit_font = fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD);
 
+  const int pad = 3;
+  GRect inner = grect_inset(bounds, GEdgeInsets(pad));
+
   GSize num_size = graphics_text_layout_get_content_size(
-    s_streak_num_buffer, num_font, bounds,
+    s_streak_num_buffer, num_font, inner,
     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
   GSize unit_size = graphics_text_layout_get_content_size(
-    s_streak_unit_buffer, unit_font, bounds,
+    s_streak_unit_buffer, unit_font, inner,
     GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
 
   int gap = 4;
   int total_w = num_size.w + gap + unit_size.w;
-  int start_x = (bounds.size.w - total_w) / 2;
-  if (start_x < 2) {
-    start_x = 2;
+  int start_x = inner.origin.x + (inner.size.w - total_w) / 2;
+  if (start_x < inner.origin.x) {
+    start_x = inner.origin.x;
   }
 
-  GRect num_rect = GRect(start_x, 0, num_size.w + 2, bounds.size.h);
-  // Baseline-align unit with the digits (slightly lower looks natural for Gothic next to LECO)
-  int unit_y = (bounds.size.h - unit_size.h) / 2 + 2;
-  GRect unit_rect = GRect(start_x + num_size.w + gap, unit_y, unit_size.w + 2, unit_size.h + 2);
+  // Vertically center both; give digits a box tall enough for the full glyph
+  int num_y = inner.origin.y + (inner.size.h - num_size.h) / 2;
+  int unit_y = inner.origin.y + (inner.size.h - unit_size.h) / 2;
+  GRect num_rect = GRect(start_x, num_y, num_size.w + 2, num_size.h);
+  GRect unit_rect = GRect(start_x + num_size.w + gap, unit_y, unit_size.w + 2, unit_size.h);
 
   graphics_context_set_text_color(ctx, GColorBlack);
   graphics_draw_text(ctx, s_streak_num_buffer, num_font, num_rect,
@@ -95,14 +99,14 @@ static void window_load(Window *window) {
   bitmap_layer_set_compositing_mode(s_bitmap_layer, GCompOpSet);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bitmap_layer));
 
-  // Cream badge centered on the wide podium (full height for digits; unit sits beside)
+  // Cream badge centered on the wide podium (tall enough that LECO digits don't clip)
   int badge_w = (icon_bounds.size.w * 92) / 100;
-  int badge_h = (icon_bounds.size.h * 30) / 100;
-  if (badge_h < 28) {
-    badge_h = 28;
+  int badge_h = (icon_bounds.size.h * 38) / 100;
+  if (badge_h < 40) {
+    badge_h = 40;
   }
-  int base_top = trophy_y + (icon_bounds.size.h * 66) / 100;
-  int base_h = icon_bounds.size.h - (icon_bounds.size.h * 66) / 100;
+  int base_top = trophy_y + (icon_bounds.size.h * 60) / 100;
+  int base_h = icon_bounds.size.h - (icon_bounds.size.h * 60) / 100;
   int badge_x = trophy_x + (icon_bounds.size.w - badge_w) / 2;
   int badge_y = base_top + (base_h - badge_h) / 2;
 
