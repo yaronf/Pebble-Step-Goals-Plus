@@ -1,0 +1,15 @@
+Track daily steps with a live progress fill, streak counting, bonus goals, and mid-goal encouragements — built for Pebble Time, Time Round, and Pebble Time 2 (Emery).
+
+Open the app to see today’s steps fill the screen from the bottom up. Press Select for settings:
+
+- Main daily goal (2k–20k)
+- Optional bonus goal on top of your main target
+- Streak count and best streak
+- Vibrate at 50% / 75% of your goal
+- Theme colors (purple, blue, green, red)
+
+On Pebble Time 2 you can optionally show your current streak on the progress screen.
+
+Works across restarts - you still get a celebration when you hit your goal.
+
+Credits: original Step Goals by Travis La Marr; Step Goals Plus UI by dauletle; maintenance and streak fixes by Yaron Sheffer.

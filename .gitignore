@@ -8,4 +8,7 @@ tools/aseprite-mcp/
 .gemini/
 .DS_Store
 *.DS_Store
-appstore-submission/
+# Store submission: keep listing text + marketing assets; ignore rebuilds/scratch
+appstore-submission/*.pbw
+appstore-submission/mockups/
+appstore-submission/publish-screenshots/
