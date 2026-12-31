@@ -137,6 +137,8 @@ void toggle_screenshot_demo(void) {
     persist_write_int(LAST_MET_DATE, get_local_epoch_day());
     persist_write_bool(DEMO_MODE, true);
     vibes_short_pulse();
+    // Preview the goal celebration (returns to streak stats after a few seconds)
+    show_goal_window(false);
   }
 }
 
@@ -153,8 +155,6 @@ int get_local_epoch_day() {
   return 365 * y + y/4 - y/100 + y/400 + (153*m+3)/5 + d;
 }
 
-static Window *s_worker_goal_window;
-
 static void init(void) {
   if (persist_exists(GOAL)) {
     step_goal = persist_read_int(GOAL);
@@ -169,21 +169,13 @@ static void init(void) {
   }
 
   if (launch_reason() == APP_LAUNCH_WORKER) {
-    s_worker_goal_window = window_create();
-    window_set_window_handlers(s_worker_goal_window, (WindowHandlers) {
-      .load = goal_window_load,
-      .unload = goal_window_unload,
-    });
-    window_stack_push(s_worker_goal_window, true);
+    show_goal_window(true);
   } else {
     show_progress_window();
   }
 }
 
 static void deinit(void) {
-  if (s_worker_goal_window) {
-    window_destroy(s_worker_goal_window);
-  }
 }
 
 int main(void) {
