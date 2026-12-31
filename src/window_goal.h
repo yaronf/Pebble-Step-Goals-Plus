@@ -1,4 +1,5 @@
 #pragma once
 
-void goal_window_load(Window *window);
-void goal_window_unload(Window *window);
+#include <stdbool.h>
+
+void show_goal_window(bool exit_app_when_done);

@@ -12,7 +12,7 @@ Leave at most ~2 seconds between presses. Wrong presses reset the sequence.
 
 | Feedback | Meaning |
 |----------|---------|
-| Short vibe | Demo **on** |
+| Short vibe | Demo **on** (opens goal celebration preview for ~5s, then back) |
 | Double vibe | Demo **off** |
 
 A normal Select on Emery (without completing the sequence) still toggles “Show in app screen.”
