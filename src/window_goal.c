@@ -4,62 +4,31 @@ static Window *s_window;
 static GBitmap *s_goal_icon;
 static BitmapLayer *s_bitmap_layer;
 static Layer *s_badge_layer;
-static char s_streak_num_buffer[8];
-static char s_streak_unit_buffer[8];
+static char s_streak_label[16];
 static bool s_exit_app_on_dismiss;
 static AppTimer *s_dismiss_timer;
 
-static GFont streak_font_for(int streak) {
-  // Prefer digit height; only shrink when more digits need the width
-  if (streak >= 1000) {
+static GFont streak_label_font(void) {
+  // Single Gothic string so number + "days" share metrics and stay centered
+  size_t len = strlen(s_streak_label);
+  if (len >= 10) {
+    return fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
+  }
+  if (len >= 8) {
     return fonts_get_system_font(FONT_KEY_GOTHIC_24_BOLD);
   }
-  if (streak >= 100) {
-    return fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD);
-  }
-  if (streak >= 10) {
-    return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
-  }
-  return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
+  return fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD);
 }
 
 static void badge_update_proc(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
-  graphics_context_set_fill_color(ctx, GColorPastelYellow);
+  graphics_context_set_fill_color(ctx, GColorWhite);
   graphics_fill_rect(ctx, bounds, 4, GCornersAll);
 
-  int streak = get_streak_count();
-  GFont num_font = streak_font_for(streak);
-  GFont unit_font = fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD);
-
-  const int pad = 3;
-  GRect inner = grect_inset(bounds, GEdgeInsets(pad));
-
-  GSize num_size = graphics_text_layout_get_content_size(
-    s_streak_num_buffer, num_font, inner,
-    GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
-  GSize unit_size = graphics_text_layout_get_content_size(
-    s_streak_unit_buffer, unit_font, inner,
-    GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
-
-  int gap = 4;
-  int total_w = num_size.w + gap + unit_size.w;
-  int start_x = inner.origin.x + (inner.size.w - total_w) / 2;
-  if (start_x < inner.origin.x) {
-    start_x = inner.origin.x;
-  }
-
-  // Vertically center both; give digits a box tall enough for the full glyph
-  int num_y = inner.origin.y + (inner.size.h - num_size.h) / 2;
-  int unit_y = inner.origin.y + (inner.size.h - unit_size.h) / 2;
-  GRect num_rect = GRect(start_x, num_y, num_size.w + 2, num_size.h);
-  GRect unit_rect = GRect(start_x + num_size.w + gap, unit_y, unit_size.w + 2, unit_size.h);
-
+  GRect text_bounds = grect_inset(bounds, GEdgeInsets(1, 4, 2, 4));
   graphics_context_set_text_color(ctx, GColorBlack);
-  graphics_draw_text(ctx, s_streak_num_buffer, num_font, num_rect,
-    GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
-  graphics_draw_text(ctx, s_streak_unit_buffer, unit_font, unit_rect,
-    GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, NULL);
+  graphics_draw_text(ctx, s_streak_label, streak_label_font(), text_bounds,
+    GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter, NULL);
 }
 
 static void dismiss_goal(void *data) {
@@ -83,9 +52,8 @@ static void window_load(Window *window) {
   if (streak < 1) {
     streak = 1;
   }
-  snprintf(s_streak_num_buffer, sizeof(s_streak_num_buffer), "%d", streak);
-  snprintf(s_streak_unit_buffer, sizeof(s_streak_unit_buffer),
-    streak == 1 ? "day" : "days");
+  snprintf(s_streak_label, sizeof(s_streak_label), "%d %s",
+    streak, streak == 1 ? "day" : "days");
 
   int trophy_y = (bounds.size.h - icon_bounds.size.h) / 2;
   if (trophy_y < 2) {
@@ -99,17 +67,14 @@ static void window_load(Window *window) {
   bitmap_layer_set_compositing_mode(s_bitmap_layer, GCompOpSet);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bitmap_layer));
 
-  // Cream badge inset inside the gold podium (not taller/wider than the base)
-  int base_top = trophy_y + (icon_bounds.size.h * 64) / 100;
-  int base_bottom = trophy_y + (icon_bounds.size.h * 94) / 100;
+  // Podium is the bottom ~64%–95% of the trophy art — inset badge inside it
+  int base_top = trophy_y + (icon_bounds.size.h * 66) / 100;
+  int base_bottom = trophy_y + (icon_bounds.size.h * 93) / 100;
   int base_h = base_bottom - base_top;
-  int badge_w = (icon_bounds.size.w * 78) / 100;
-  int badge_h = (base_h * 62) / 100;
-  if (badge_h < 28) {
-    badge_h = 28;
-  }
-  if (badge_h > base_h - 4) {
-    badge_h = base_h - 4;
+  int badge_w = (icon_bounds.size.w * 72) / 100;
+  int badge_h = (base_h * 52) / 100;
+  if (badge_h < 26) {
+    badge_h = 26;
   }
   int badge_x = trophy_x + (icon_bounds.size.w - badge_w) / 2;
   int badge_y = base_top + (base_h - badge_h) / 2;
