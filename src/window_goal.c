@@ -20,7 +20,7 @@ static GFont streak_font_for(int streak) {
   if (streak >= 10) {
     return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
   }
-  return fonts_get_system_font(FONT_KEY_LECO_36_BOLD_NUMBERS);
+  return fonts_get_system_font(FONT_KEY_LECO_32_BOLD_NUMBERS);
 }
 
 static void badge_update_proc(Layer *layer, GContext *ctx) {
@@ -99,14 +99,18 @@ static void window_load(Window *window) {
   bitmap_layer_set_compositing_mode(s_bitmap_layer, GCompOpSet);
   layer_add_child(window_layer, bitmap_layer_get_layer(s_bitmap_layer));
 
-  // Cream badge centered on the wide podium (tall enough that LECO digits don't clip)
-  int badge_w = (icon_bounds.size.w * 92) / 100;
-  int badge_h = (icon_bounds.size.h * 38) / 100;
-  if (badge_h < 40) {
-    badge_h = 40;
+  // Cream badge inset inside the gold podium (not taller/wider than the base)
+  int base_top = trophy_y + (icon_bounds.size.h * 64) / 100;
+  int base_bottom = trophy_y + (icon_bounds.size.h * 94) / 100;
+  int base_h = base_bottom - base_top;
+  int badge_w = (icon_bounds.size.w * 78) / 100;
+  int badge_h = (base_h * 62) / 100;
+  if (badge_h < 28) {
+    badge_h = 28;
   }
-  int base_top = trophy_y + (icon_bounds.size.h * 60) / 100;
-  int base_h = icon_bounds.size.h - (icon_bounds.size.h * 60) / 100;
+  if (badge_h > base_h - 4) {
+    badge_h = base_h - 4;
+  }
   int badge_x = trophy_x + (icon_bounds.size.w - badge_w) / 2;
   int badge_y = base_top + (base_h - badge_h) / 2;
 
@@ -115,7 +119,7 @@ static void window_load(Window *window) {
   layer_add_child(window_layer, s_badge_layer);
 
   vibes_double_pulse();
-  s_dismiss_timer = app_timer_register(5000, dismiss_goal, NULL);
+  s_dismiss_timer = app_timer_register(10000, dismiss_goal, NULL);
 }
 
 static void window_unload(Window *window) {
