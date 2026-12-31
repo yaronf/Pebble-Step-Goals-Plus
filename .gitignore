@@ -1,4 +1,5 @@
 build
+.lock-waf_linux_build
 .lock-waf_linux2_build
 node_modules/
 dist
